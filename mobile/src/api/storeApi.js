@@ -1,4 +1,9 @@
-import { http } from './client';
+import { API_BASE_URL, http } from './client';
+
+export function productImageSource(imageUrl) {
+  if (!imageUrl) return undefined;
+  return { uri: imageUrl.startsWith('/') ? `${API_BASE_URL}${imageUrl}` : imageUrl };
+}
 
 /** Xác thực khách hàng */
 export const authApi = {

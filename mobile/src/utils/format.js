@@ -15,13 +15,6 @@ export function formatVnd(value) {
   }
 }
 
-export function formatCompactVnd(value) {
-  const n = Number(value ?? 0);
-  if (n >= 1000000) return `${(n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1)}tr`;
-  if (n >= 1000) return `${(n / 1000).toFixed(0)}k`;
-  return String(n);
-}
-
 export function formatStock(stock) {
   const n = Number(stock ?? 0);
   if (n <= 0) return 'Tạm hết hàng';

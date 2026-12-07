@@ -1,4 +1,4 @@
-# Chạy backend GMJ Store
+# Chạy backend GMJ Sport
 # .\start-backend.ps1                 -> H2 (MySQL mode), demo ngay, khong can cai MySQL
 # .\start-backend.ps1 -Mysql          -> dung MySQL that (profile mysql)
 # .\start-backend.ps1 -Mysql -Docker  -> bun MySQL 8 bang docker roi moi chay app

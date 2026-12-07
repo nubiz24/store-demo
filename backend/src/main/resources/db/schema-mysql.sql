@@ -1,5 +1,5 @@
 -- =====================================================================
--- GMJ Store - MySQL 8 schema (tham khảo)
+-- GMJ Sport - MySQL 8 schema (tham khảo)
 -- Bình thường không cần chạy tay: Spring Boot (profile mysql) tự tạo bảng
 -- qua JPA ddl-auto=update và DataSeeder tự nạp dữ liệu mẫu.
 -- Dùng file này khi anh muốn provisioning DB thủ công.

@@ -12,7 +12,6 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { Button, AlertBox } from '../components/Button';
 import { Field } from '../components/Field';
-import { API_BASE_URL } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { colors, radius, spacing } from '../theme';
 
@@ -55,15 +54,14 @@ export default function LoginScreen({ navigation }) {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.hero}>
           <View style={styles.logoBox}>
-            <Ionicons name="storefront" size={30} color={colors.white} />
+            <Ionicons name="flash" size={30} color={colors.accent} />
           </View>
-          <Text style={styles.brand}>GMJ Store</Text>
-          <Text style={styles.tagline}>Mua sắm online, giao hàng tận nơi</Text>
+          <Text accessibilityRole="header" style={styles.brand}>GMJ SPORT</Text>
+          <Text style={styles.tagline}>Đồ thể thao nam</Text>
         </View>
 
         <View style={styles.card}>
           <Text style={styles.title}>Đăng nhập</Text>
-          <Text style={styles.subtitle}>Chào mừng anh/chị quay lại!</Text>
 
           <AlertBox message={formError} />
 
@@ -111,10 +109,6 @@ export default function LoginScreen({ navigation }) {
           </Text>
         </Pressable>
 
-        <View style={styles.apiPill}>
-          <Ionicons name="server-outline" size={12} color={colors.textMuted} />
-          <Text style={styles.apiText}>{API_BASE_URL}</Text>
-        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -128,7 +122,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: radius.xl,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.dark,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
@@ -144,22 +138,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   title: { fontSize: 22, fontWeight: '800', color: colors.text },
-  subtitle: { fontSize: 13, color: colors.textMuted, marginTop: -spacing.sm },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   divider: { flex: 1, height: 1, backgroundColor: colors.border },
   dividerText: { fontSize: 12, color: colors.textFaint },
   guestWrap: { alignItems: 'center', paddingVertical: spacing.sm },
   guestLink: { fontSize: 13, fontWeight: '600', color: colors.primary },
-  apiPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    alignSelf: 'center',
-    backgroundColor: colors.surfaceAlt,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-  },
-  apiText: { fontSize: 11, color: colors.textMuted, fontWeight: '500' },
 });

@@ -1,15 +1,18 @@
 // Design tokens dùng chung cho toàn app
 export const colors = {
-  bg: '#F4F5FB',
+  bg: '#F5F5F1',
   surface: '#FFFFFF',
-  surfaceAlt: '#EEF0FA',
-  border: '#E2E5F1',
-  text: '#111827',
-  textMuted: '#6B7280',
-  textFaint: '#9CA3AF',
-  primary: '#4F46E5',
-  primaryDark: '#4338CA',
-  primarySoft: '#EEF2FF',
+  surfaceAlt: '#EEEFEB',
+  border: '#DFE2DA',
+  text: '#171C18',
+  textMuted: '#525A50',
+  textFaint: '#677064',
+  primary: '#2F4F37',
+  primaryDark: '#213B28',
+  primarySoft: '#E8EEE4',
+  primaryTint: '#C9D9BF',
+  accent: '#D7F75B',
+  dark: '#17201A',
   success: '#16A34A',
   successSoft: '#DCFCE7',
   danger: '#DC2626',
@@ -18,7 +21,7 @@ export const colors = {
   warningSoft: '#FEF3C7',
   star: '#F59E0B',
   white: '#FFFFFF',
-  overlay: 'rgba(17, 24, 39, 0.45)',
+  overlay: 'rgba(17, 25, 19, 0.55)',
 };
 
 export const spacing = {
@@ -50,7 +53,7 @@ export const typography = {
 
 export const shadow = {
   card: {
-    shadowColor: '#0F172A',
+    shadowColor: colors.dark,
     shadowOpacity: 0.06,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },

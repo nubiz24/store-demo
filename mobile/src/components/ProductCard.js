@@ -3,24 +3,25 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
 
+import { productImageSource } from '../api/storeApi';
 import { colors, radius, shadow, spacing } from '../theme';
-import { formatCompactVnd, formatRating, formatVnd } from '../utils/format';
+import { formatRating, formatVnd } from '../utils/format';
 
 const BADGE_COLORS = {
-  HOT: { bg: colors.dangerSoft, fg: colors.danger },
-  NEW: { bg: colors.successSoft, fg: colors.success },
-  SALE: { bg: colors.warningSoft, fg: colors.warning },
+  'BÁN CHẠY': { bg: colors.dark, fg: colors.white },
+  'MỚI': { bg: colors.accent, fg: colors.dark },
+  'GIẢM GIÁ': { bg: colors.warningSoft, fg: colors.text },
 };
 
 /** Card sản phẩm trên màn danh sách */
 export function ProductCard({ product, onPress, onAdd, adding = false, inCart = 0 }) {
-  const badge = BADGE_COLORS[product.badge] ?? null;
+  const badge = BADGE_COLORS[product.badge] ?? { bg: colors.primarySoft, fg: colors.primaryDark };
 
   return (
     <Pressable style={({ pressed }) => [styles.card, pressed && styles.pressed]} onPress={onPress}>
       <View style={styles.imageWrap}>
-        <Image source={{ uri: product.imageUrl }} style={styles.image} resizeMode="cover" />
-        {badge ? (
+        <Image source={productImageSource(product.imageUrl)} style={styles.image} resizeMode="cover" />
+        {product.badge ? (
           <View style={[styles.badge, { backgroundColor: badge.bg }]}>
             <Text style={[styles.badgeText, { color: badge.fg }]}>{product.badge}</Text>
           </View>
@@ -55,10 +56,7 @@ export function ProductCard({ product, onPress, onAdd, adding = false, inCart = 
         </View>
 
         <View style={styles.footer}>
-          <View>
-            <Text style={styles.price}>{formatVnd(product.price)}</Text>
-            <Text style={styles.priceCompact}>~{formatCompactVnd(product.price)}</Text>
-          </View>
+          <Text style={styles.price}>{formatVnd(product.price)}</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Thêm ${product.name} vào giỏ`}
@@ -78,7 +76,7 @@ export function ProductCard({ product, onPress, onAdd, adding = false, inCart = 
 export function ProductRow({ product, onPress, right }) {
   return (
     <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onPress}>
-      <Image source={{ uri: product.imageUrl }} style={styles.rowImage} resizeMode="cover" />
+      <Image source={productImageSource(product.imageUrl)} style={styles.rowImage} resizeMode="cover" />
       <View style={styles.rowBody}>
         <Text style={styles.name} numberOfLines={1}>
           {product.name}
@@ -101,7 +99,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.92 },
   imageWrap: { position: 'relative', backgroundColor: colors.surfaceAlt },
-  image: { width: '100%', aspectRatio: 1.35 },
+  image: { width: '100%', aspectRatio: 1 },
   badge: {
     position: 'absolute',
     top: spacing.sm,
@@ -145,7 +143,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   price: { fontSize: 16, fontWeight: '800', color: colors.text },
-  priceCompact: { fontSize: 11, color: colors.textFaint },
   addBtn: {
     width: 40,
     height: 40,

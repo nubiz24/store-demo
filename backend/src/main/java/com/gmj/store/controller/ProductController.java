@@ -1,4 +1,4 @@
-package com.gmj.store.web;
+package com.gmj.store.controller;
 
 import com.gmj.store.dto.CatalogDto;
 import com.gmj.store.service.ProductService;
@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Public catalogue endpoints (no login required). */
+/** Public product endpoints. */
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/products")
 public class ProductController {
 
     private final ProductService productService;
@@ -21,7 +21,7 @@ public class ProductController {
         this.productService = productService;
     }
 
-    @GetMapping("/products")
+    @GetMapping
     public CatalogDto.PageResult<CatalogDto.ProductShort> list(
             @RequestParam(required = false, defaultValue = "") String q,
             @RequestParam(name = "categoryId", required = false) Long categoryId,
@@ -31,18 +31,13 @@ public class ProductController {
         return productService.list(q, categoryId, sort, page, size);
     }
 
-    @GetMapping("/products/featured")
+    @GetMapping("/featured")
     public List<CatalogDto.ProductShort> featured(@RequestParam(defaultValue = "6") int limit) {
         return productService.featured(limit);
     }
 
-    @GetMapping("/products/{id}")
+    @GetMapping("/{id}")
     public CatalogDto.ProductView detail(@PathVariable Long id) {
         return productService.detail(id);
-    }
-
-    @GetMapping("/categories")
-    public List<CatalogDto.CategoryView> categories() {
-        return productService.listCategories();
     }
 }

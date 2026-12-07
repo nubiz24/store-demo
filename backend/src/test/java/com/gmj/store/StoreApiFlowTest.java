@@ -2,6 +2,11 @@ package com.gmj.store;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gmj.store.config.DataSeeder;
+import com.gmj.store.entity.Category;
+import com.gmj.store.entity.Product;
+import com.gmj.store.repository.CategoryRepository;
+import com.gmj.store.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -9,12 +14,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -27,6 +36,15 @@ class StoreApiFlowTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private DataSeeder seeder;
+
+    @Autowired
+    private CategoryRepository categories;
+
+    @Autowired
+    private ProductRepository products;
 
     @Test
     void browseProductsAndManageCart() throws Exception {
@@ -43,7 +61,16 @@ class StoreApiFlowTest {
 
         mvc.perform(get("/api/products/" + productId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value(first.path("name").asText()));
+                .andExpect(jsonPath("$.name").value("Áo chạy bộ nam Pace"));
+
+        mvc.perform(get(first.path("imageUrl").asText()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG));
+
+        mvc.perform(get("/api/products").param("q", "chạy bộ")
+                        .param("categoryId", first.path("category").path("id").asText()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1));
 
         mvc.perform(get("/api/categories"))
                 .andExpect(status().isOk())
@@ -51,6 +78,58 @@ class StoreApiFlowTest {
 
         mvc.perform(get("/api/products/999999"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @Transactional
+    void retiresLegacySampleWithoutDeletingCartItemsOrCustomProducts() throws Exception {
+        Category legacyCategory = categories.save(new Category("Điện thoại", "smartphone"));
+        Product legacy = new Product();
+        legacy.setName("iPhone 15 Pro Max 256GB");
+        legacy.setPrice(BigDecimal.valueOf(34990000));
+        legacy.setStock(25);
+        legacy.setCategory(legacyCategory);
+        legacy.setImageUrl("https://picsum.photos/seed/iphone-15-pro/640/640");
+        products.save(legacy);
+
+        Category customCategory = categories.save(new Category("Hàng ký gửi", "pricetag-outline"));
+        Product custom = new Product();
+        custom.setName("Mặt hàng riêng");
+        custom.setPrice(BigDecimal.valueOf(150000));
+        custom.setStock(2);
+        custom.setCategory(customCategory);
+        products.save(custom);
+
+        MvcResult login = mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"demo@shopgmj.com","password":"123456"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        String auth = "Bearer " + JSON.readTree(login.getResponse().getContentAsString()).path("token").asText();
+        mvc.perform(post("/api/cart/items")
+                        .header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"productId\":" + legacy.getId() + ",\"quantity\":1}"))
+                .andExpect(status().isCreated());
+
+        seeder.run();
+        seeder.run();
+
+        assertThat(products.count()).isEqualTo(16);
+        assertThat(legacy.isActive()).isFalse();
+        assertThat(custom.isActive()).isTrue();
+        mvc.perform(get("/api/categories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(6));
+        mvc.perform(get("/api/products").param("q", "iPhone"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get("/api/cart").header("Authorization", auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].productId").value(legacy.getId()))
+                .andExpect(jsonPath("$.items[0].stock").value(0));
     }
 
     @Test

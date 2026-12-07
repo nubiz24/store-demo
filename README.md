@@ -1,6 +1,6 @@
-# GMJ Store — Demo khách hàng (React Native + Spring Boot + MySQL)
+# GMJ Sport — Cửa hàng đồ thể thao nam (React Native + Spring Boot + MySQL)
 
-Dự án demo **giao diện khách hàng** cơ bản:
+Dự án demo cửa hàng đồ thể thao nam, với 14 sản phẩm thuộc 5 danh mục gồm áo, quần, giày, dụng cụ tập và phụ kiện thể thao.
 
 | Nghiệp vụ | Màn hình app | API |
 |---|---|---|
@@ -15,7 +15,7 @@ store-demo/
 ├── backend/                     # Spring Boot 3.5 (Java 21), JWT auth, JPA
 │   ├── mvnw.cmd / mvnw          # Maven wrapper (không cần cài Maven)
 │   └── src/main/
-│       ├── java/com/gmj/store/  # entity / repository / service / web / config
+│       ├── java/com/gmj/store/  # controller / service / repository / entity / dto / web / config
 │       └── resources/
 │           ├── application.yml  # mặc định H2(MySQL mode) + profile "mysql"
 │           └── db/schema-mysql.sql
@@ -26,6 +26,8 @@ store-demo/
 ├── start-backend.ps1            # chạy backend
 └── start-mobile.ps1             # chạy Expo
 ```
+
+Backend dùng tầng `controller` để nhận request HTTP và gọi `service` xử lý nghiệp vụ. `AuthController`, `ProductController`, `CategoryController` và `CartController` phụ trách các nhóm API tương ứng. Xác thực JWT và xử lý lỗi HTTP dùng chung nằm trong `web`.
 
 ## 1. Cài môi trường trên Windows
 
@@ -152,6 +154,8 @@ $env:MYSQL_PASSWORD = "mật-khẩu-của-anh"
 Bảng + dữ liệu mẫu tự tạo (`ddl-auto=update` + `DataSeeder`). Nếu muốn provisioning thủ công, chạy
 [backend/src/main/resources/db/schema-mysql.sql](./backend/src/main/resources/db/schema-mysql.sql).
 
+Khi mở cơ sở dữ liệu demo từ phiên bản cửa hàng điện tử, backend nhận diện và ngừng bán các sản phẩm mẫu cũ rồi thêm danh mục thể thao. Các tài khoản và dòng giỏ hàng đã có vẫn dùng được. Sản phẩm mẫu cũ trong giỏ hiển thị là không có sẵn và có thể xóa khỏi giỏ.
+
 ## 5. Test backend
 
 Từ thư mục gốc `store-demo`, chạy bộ test tích hợp dùng H2.
@@ -172,9 +176,9 @@ Set-Location .\backend
 { "token": "<jwt>", "user": { "id": 1, "fullName": "...", "email": "...", "createdAt": "..." } }
 
 // GET /api/products?q=&categoryId=&sort=price_asc|price_desc|rating_desc|name_asc&page=0&size=10
-{ "items": [ { "id": 1, "name": "...", "price": 34990000, "stock": 25,
-               "imageUrl": "...", "badge": "HOT", "rating": 4.9,
-               "category": { "id": 1, "name": "Điện thoại" } } ],
+{ "items": [ { "id": 1, "name": "Áo chạy bộ nam Pace", "price": 329000, "stock": 42,
+               "imageUrl": "/images/catalog/ao-chay-pace.jpg", "badge": "BÁN CHẠY", "rating": 4.9,
+               "category": { "id": 1, "name": "Áo thể thao" } } ],
   "page": 0, "size": 10, "totalElements": 14, "totalPages": 2, "last": false }
 
 // GET /api/products/{id} -> detail có thêm description
@@ -185,9 +189,9 @@ Set-Location .\backend
 // PUT  /api/cart/items/{itemId}   { quantity }
 // DELETE /api/cart/items/{itemId}
 // DELETE /api/cart
-{ "items": [ { "id": 3, "productId": 7, "name": "...", "price": 6490000,
-               "quantity": 2, "stock": 40, "lineTotal": 12980000, "imageUrl": "..." } ],
-  "itemCount": 1, "totalAmount": 12980000 }
+{ "items": [ { "id": 3, "productId": 1, "name": "Áo chạy bộ nam Pace", "price": 329000,
+               "quantity": 2, "stock": 42, "lineTotal": 658000, "imageUrl": "/images/catalog/ao-chay-pace.jpg" } ],
+  "itemCount": 1, "totalAmount": 658000 }
 
 // Lỗi
 { "timestamp": "...", "status": 409, "error": "CONFLICT",
@@ -197,6 +201,6 @@ Set-Location .\backend
 ## 7. Ghi chú / việc có thể làm tiếp
 
 - `checkout` (đặt đơn) chưa làm — app có nút "Đặt hàng" chỉ hiện dialog demo.
-- Ảnh sản phẩm lấy từ `picsum.photos` (placeholder), thay bằng ảnh thật/CDN khi cần.
+- Ảnh sản phẩm mẫu phục vụ cùng backend ở `/images/catalog/`. App lấy địa chỉ ảnh dựa trên URL API và hỗ trợ cả URL ảnh tuyệt đối.
 - JWT lưu qua `expo-secure-store`; secret đang là giá trị dev trong `application.yml` — đổi `GMJ_JWT_SECRET` khi deploy.
 - Giá serialize là số nguyên VND; nếu cần decimal thì đổi `precision/scale` của `product.price`.

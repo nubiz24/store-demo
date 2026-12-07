@@ -157,6 +157,6 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: '600', color: colors.textMuted },
   chipTextActive: { color: colors.white },
   chipCount: { fontSize: 11, fontWeight: '700', color: colors.textFaint },
-  chipCountActive: { color: '#E0E7FF' },
+  chipCountActive: { color: colors.primaryTint },
   pressed: { opacity: 0.85 },
 });

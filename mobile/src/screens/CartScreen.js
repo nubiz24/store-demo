@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { productImageSource } from '../api/storeApi';
 import { Button, AlertBox } from '../components/Button';
 import { LoadingView, QuantityStepper, StateView } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -127,20 +128,23 @@ export default function CartScreen({ navigation }) {
         {items.map((item) => (
           <View key={item.id} style={styles.item}>
             <Pressable onPress={() => navigation.navigate('ProductDetail', { id: item.productId })}>
-              <Image source={{ uri: item.imageUrl }} style={styles.itemImage} resizeMode="cover" />
+              <Image source={productImageSource(item.imageUrl)} style={styles.itemImage} resizeMode="cover" />
             </Pressable>
             <View style={styles.itemBody}>
               <Text style={styles.itemName} numberOfLines={2}>
                 {item.name}
               </Text>
               <Text style={styles.itemPrice}>{formatVnd(item.price)}</Text>
-              {item.quantity >= item.stock ? (
+              {item.stock <= 0 ? (
+                <Text style={styles.stockWarn}>Sản phẩm hiện không có sẵn</Text>
+              ) : item.quantity >= item.stock ? (
                 <Text style={styles.stockWarn}>Đã đạt tối đa kho ({item.stock})</Text>
               ) : null}
               <View style={styles.itemActions}>
                 <QuantityStepper
                   value={item.quantity}
                   max={item.stock}
+                  disabled={item.stock <= 0}
                   size="sm"
                   onChange={(q) => updateQuantity(item.id, q)}
                 />
@@ -203,7 +207,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   shippingTipText: { fontSize: 12, color: colors.primaryDark, fontWeight: '600', flexShrink: 1 },
-  progressTrack: { height: 5, borderRadius: radius.pill, backgroundColor: '#C7D2FE', overflow: 'hidden' },
+  progressTrack: { height: 5, borderRadius: radius.pill, backgroundColor: colors.primaryTint, overflow: 'hidden' },
   progressFill: { height: 5, borderRadius: radius.pill, backgroundColor: colors.primary },
   item: {
     flexDirection: 'row',

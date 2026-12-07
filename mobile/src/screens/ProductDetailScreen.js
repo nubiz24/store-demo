@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Image,
+  Pressable,
   ScrollView,
   Share,
   StyleSheet,
@@ -12,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../components/Button';
 import { ProductRow } from '../components/ProductCard';
 import { Chip, LoadingView, QuantityStepper, StateView } from '../components/ui';
-import { productApi } from '../api/storeApi';
+import { productApi, productImageSource } from '../api/storeApi';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { colors, radius, shadow, spacing } from '../theme';
@@ -101,12 +102,11 @@ export default function ProductDetailScreen({ route, navigation }) {
     <>
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <View style={styles.imageWrap}>
-          <Image source={{ uri: product.imageUrl }} style={styles.image} resizeMode="cover" />
-          <Pressable style={styles.iconBtn} onPress={() => navigation.goBack()}>
-            <Ionicons name="arrow-back" size={20} color={colors.text} />
-          </Pressable>
+          <Image source={productImageSource(product.imageUrl)} style={styles.image} resizeMode="contain" />
           <Pressable
-            style={[styles.iconBtn, styles.iconBtnRight]}
+            accessibilityRole="button"
+            accessibilityLabel="Chia sẻ sản phẩm"
+            style={styles.iconBtn}
             onPress={() => Share.share({ message: `${product.name} — ${formatVnd(product.price)}` })}
           >
             <Ionicons name="share-social-outline" size={19} color={colors.text} />
@@ -155,7 +155,7 @@ export default function ProductDetailScreen({ route, navigation }) {
                 </Text>
                 <Text style={styles.inCartNote}>Chỉnh số lượng ngay tại đây hoặc trong giỏ hàng</Text>
               </View>
-              <QuantityStepper value={cartItem.quantity} onChange={onUpdateInCart} max={product.stock} size="sm" />
+              <QuantityStepper value={cartItem.quantity} onChange={onUpdateInCart} max={product.stock} disabled={outOfStock} size="sm" />
             </View>
           ) : null}
 
@@ -167,20 +167,6 @@ export default function ProductDetailScreen({ route, navigation }) {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Mô tả chi tiết</Text>
             <Text style={styles.description}>{product.description || 'Chưa có mô tả cho sản phẩm này.'}</Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Chính sách</Text>
-            {[
-              { icon: 'shield-checkmark-outline', text: 'Bảo hành chính hãng 12 tháng' },
-              { icon: 'refresh-outline', text: 'Đổi trả trong 7 ngày nếu lỗi nhà sản xuất' },
-              { icon: 'cube-outline', text: 'Miễn phí vận chuyển nội thành HN & TP.HCM' },
-            ].map((f) => (
-              <View key={f.text} style={styles.featureRow}>
-                <Ionicons name={f.icon} size={17} color={colors.primary} />
-                <Text style={styles.featureText}>{f.text}</Text>
-              </View>
-            ))}
           </View>
 
           {related.length > 0 && (
@@ -236,7 +222,7 @@ const styles = StyleSheet.create({
   iconBtn: {
     position: 'absolute',
     top: spacing.lg,
-    left: spacing.lg,
+    right: spacing.lg,
     width: 38,
     height: 38,
     borderRadius: radius.md,
@@ -245,12 +231,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...shadow.card,
   },
-  iconBtnRight: { left: 'auto', right: spacing.lg },
   badge: {
     position: 'absolute',
     bottom: spacing.md,
     left: spacing.lg,
-    backgroundColor: colors.danger,
+    backgroundColor: colors.dark,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.pill,
@@ -287,8 +272,6 @@ const styles = StyleSheet.create({
   section: { gap: spacing.sm, marginTop: spacing.sm },
   sectionTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
   description: { fontSize: 14, lineHeight: 22, color: colors.textMuted },
-  featureRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  featureText: { fontSize: 13, color: colors.textMuted, flex: 1 },
   ctaBar: {
     position: 'absolute',
     left: 0,

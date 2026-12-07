@@ -33,8 +33,9 @@ public class ProductService {
         Map<Long, Long> counts = products.findByActiveTrue().stream()
                 .collect(Collectors.groupingBy(p -> p.getCategory().getId(), Collectors.counting()));
         return categories.findAll().stream()
+                .filter(c -> counts.containsKey(c.getId()))
                 .map(c -> new CatalogDto.CategoryView(c.getId(), c.getName(), c.getIcon(),
-                        counts.getOrDefault(c.getId(), 0L)))
+                        counts.get(c.getId())))
                 .toList();
     }
 
@@ -91,6 +92,6 @@ public class ProductService {
 
     private CatalogDto.ProductView toDetail(Product p) {
         return new CatalogDto.ProductView(p.getId(), p.getName(), p.getSubtitle(), p.getDescription(),
-                p.getPrice(), p.getStock(), p.getImageUrl(), p.getBadge(), p.getRating(), toCategory(p));
+                p.getPrice(), p.isActive() ? p.getStock() : 0, p.getImageUrl(), p.getBadge(), p.getRating(), toCategory(p));
     }
 }

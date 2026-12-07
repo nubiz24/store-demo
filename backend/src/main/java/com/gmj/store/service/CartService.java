@@ -72,6 +72,9 @@ public class CartService {
         CartItem item = cart.findById(itemId)
                 .filter(i -> i.getUser().getId().equals(userId))
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy mặt hàng trong giỏ"));
+        if (!item.getProduct().isActive()) {
+            throw ApiException.badRequest("Sản phẩm đã ngừng kinh doanh");
+        }
         if (quantity > item.getProduct().getStock()) {
             throw ApiException.badRequest("Kho còn lại " + item.getProduct().getStock() + " sản phẩm");
         }
@@ -104,7 +107,7 @@ public class CartService {
             Product p = i.getProduct();
             BigDecimal lineTotal = p.getPrice().multiply(BigDecimal.valueOf(i.getQuantity()));
             return new CartDto.Item(i.getId(), p.getId(), p.getName(), p.getPrice(), p.getImageUrl(),
-                    i.getQuantity(), p.getStock(), lineTotal);
+                    i.getQuantity(), p.isActive() ? p.getStock() : 0, lineTotal);
         }).toList();
 
         BigDecimal total = views.stream().map(CartDto.Item::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);

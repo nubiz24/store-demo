@@ -94,8 +94,8 @@ export default function RootNavigator() {
   if (booting) {
     return (
       <View style={styles.splash}>
-        <Ionicons name="storefront" size={44} color={colors.white} />
-        <Text style={styles.splashTitle}>GMJ Store</Text>
+        <Ionicons name="flash" size={44} color={colors.accent} />
+        <Text style={styles.splashTitle}>GMJ Sport</Text>
         <Text style={styles.splashText}>Đang khởi động...</Text>
       </View>
     );
@@ -131,13 +131,13 @@ export default function RootNavigator() {
 const styles = StyleSheet.create({
   splash: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.dark,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
   },
   splashTitle: { color: colors.white, fontSize: 22, fontWeight: '900' },
-  splashText: { color: '#C7D2FE', fontSize: 13 },
+  splashText: { color: colors.primaryTint, fontSize: 13 },
   tabBar: {
     backgroundColor: colors.surface,
     borderTopColor: colors.border,

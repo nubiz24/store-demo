@@ -1,0 +1,56 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: store-backend
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+gmj:
+  jwt:
+    # Dev-only secret (HS256 requires >= 32 chars). Override with GMJ_JWT_SECRET in production.
+    secret: ${GMJ_JWT_SECRET:change-me-gmj-store-demo-secret-key-please-32bytes-long}
+    expire-hours: 72
+  cors:
+    # Expo / browsers need permissive CORS for the demo
+    allowed-origins: "*"
+
+---
+# ============ DEFAULT PROFILE: H2 in MySQL-compatible mode (zero install) ============
+spring:
+  config:
+    activate:
+      on-profile: "!mysql"
+  datasource:
+    url: jdbc:h2:mem:gmj_store;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+---
+# ============ MYSQL PROFILE: real MySQL 8 ============
+# Start MySQL with:  docker compose -f docker-compose.mysql.yml up -d
+# Run backend with:  mvnw spring-boot:run "-Dspring-boot.run.profiles=mysql"
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/gmj_store?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh}
+    username: ${MYSQL_USER:gmj}
+    password: ${MYSQL_PASSWORD:gmj12345}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.MySQLDialect

@@ -1,0 +1,21 @@
+# Chạy MySQL 8 cho dự án (chỉ cần khi dùng profile mysql)
+#   docker compose -f docker-compose.mysql.yml up -d
+#   mvnw spring-boot:run "-Dspring-boot.run.profiles=mysql"
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: gmj-store-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root12345
+      MYSQL_DATABASE: gmj_store
+      MYSQL_USER: gmj
+      MYSQL_PASSWORD: gmj12345
+    ports:
+      - "3306:3306"
+    volumes:
+      - gmj-mysql-data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  gmj-mysql-data:

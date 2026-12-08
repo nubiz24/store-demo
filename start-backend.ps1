@@ -28,6 +28,18 @@ if ($Docker) {
 }
 
 Set-Location $backend
+if (-not $Mysql -and -not $env:GMJ_ADMIN_PASSWORD) {
+    $adminSettings = Join-Path $backend '.env.admin-local'
+    if (-not (Test-Path -LiteralPath $adminSettings)) {
+        $bytes = New-Object byte[] 24
+        $random = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+        try { $random.GetBytes($bytes) } finally { $random.Dispose() }
+        $password = [Convert]::ToBase64String($bytes)
+        [IO.File]::WriteAllText($adminSettings, "gmj.admin.password=$password`n")
+    }
+    Write-Host ">> Admin: http://localhost:8080/admin/  (mat khau trong backend/.env.admin-local)" -ForegroundColor Cyan
+}
+
 if ($Mysql) {
     Write-Host '>> Chay backend voi profile MYSQL' -ForegroundColor Green
     .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=mysql"

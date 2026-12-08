@@ -27,7 +27,7 @@ store-demo/
 └── start-mobile.ps1             # chạy Expo
 ```
 
-Backend dùng tầng `controller` để nhận request HTTP và gọi `service` xử lý nghiệp vụ. `AuthController`, `ProductController`, `CategoryController` và `CartController` phụ trách các nhóm API tương ứng. Xác thực JWT và xử lý lỗi HTTP dùng chung nằm trong `web`.
+Backend dùng tầng `controller` để nhận request HTTP và gọi `service` xử lý nghiệp vụ. `AuthController`, `ProductController`, `CategoryController`, `CartController` và `AdminController` phụ trách các nhóm API tương ứng. Xác thực và xử lý lỗi HTTP dùng chung nằm trong `web`.
 
 ## 1. Cài môi trường trên Windows
 
@@ -84,6 +84,14 @@ npm.cmd start -- --lan
 3. Khi kết thúc, nhấn `Ctrl+C` ở từng terminal để dừng Metro và backend.
 
 Trên iPhone, chạy `npx.cmd expo login` từ `mobile`, đăng nhập cùng tài khoản trong Expo Go rồi quét QR bằng Camera. [Hướng dẫn Expo Go trên iOS](https://docs.expo.dev/get-started/set-up-your-environment/?platform=ios&device=physical&mode=expo-go)
+
+### Mở trang quản trị trên PC
+
+1. Với bản demo H2, chạy `.\start-backend.ps1` từ thư mục gốc. Lần đầu, script tạo mật khẩu riêng trong `backend/.env.admin-local`. Tệp này được Git bỏ qua.
+2. Trên PC chạy backend, mở `http://localhost:8080/admin/` trong trình duyệt. Đăng nhập bằng `admin@shopgmj.com` và giá trị sau `gmj.admin.password=` trong tệp trên.
+3. Dùng bảng sản phẩm để tìm kiếm, lọc theo danh mục hoặc trạng thái, rồi chọn **Chỉnh sửa** để cập nhật giá bán, tồn kho hoặc ẩn sản phẩm khỏi cửa hàng.
+
+Khi chạy bằng Maven trực tiếp hoặc dùng MySQL, có thể cấu hình `GMJ_ADMIN_PASSWORD` và tùy chọn `GMJ_ADMIN_EMAIL` trong môi trường của backend. Trang admin được phục vụ cùng backend và dùng phiên đăng nhập riêng của trình duyệt.
 
 ## 3. Kiểm tra kết nối và xử lý lỗi
 

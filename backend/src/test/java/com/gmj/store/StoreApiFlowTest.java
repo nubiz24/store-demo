@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,14 +22,19 @@ import java.math.BigDecimal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Happy-path coverage of the customer flow: register/login -> browse -> cart. */
-@SpringBootTest
+@SpringBootTest(properties = {
+        "gmj.admin.email=admin@shopgmj.com",
+        "gmj.admin.password=admin-test-password"
+})
 @AutoConfigureMockMvc
 class StoreApiFlowTest {
 
@@ -45,6 +51,74 @@ class StoreApiFlowTest {
 
     @Autowired
     private ProductRepository products;
+
+    @Test
+    @Transactional
+    void adminSessionCanUpdateTheCatalogAndCustomerTokensCannot() throws Exception {
+        mvc.perform(get("/admin/"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/admin/index.html"));
+        mvc.perform(get("/api/admin/catalog"))
+                .andExpect(status().isUnauthorized());
+        MvcResult customer = mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"demo@shopgmj.com","password":"123456"}
+                                """))
+                .andExpect(status().isOk()).andReturn();
+        String token = JSON.readTree(customer.getResponse().getContentAsString()).path("token").asText();
+        mvc.perform(get("/api/admin/catalog").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/admin/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"admin@shopgmj.com","password":"sai-mat-khau"}
+                                """))
+                .andExpect(status().isUnauthorized());
+
+        MvcResult result = mvc.perform(post("/api/admin/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"admin@shopgmj.com","password":"admin-test-password"}
+                                """))
+                .andExpect(status().isNoContent()).andReturn();
+        MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+        MvcResult catalog = mvc.perform(get("/api/admin/catalog").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.products.length()").value(14)).andReturn();
+        long id = JSON.readTree(catalog.getResponse().getContentAsString()).path("products").path(0).path("id").asLong();
+
+        mvc.perform(patch("/api/admin/products/" + id).session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"price":259000,"stock":-1,"active":true}
+                                """))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/admin/products/" + id).session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"price":259000,"stock":8,"active":true}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stock").value(8));
+        mvc.perform(get("/api/products/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.price").value(259000))
+                .andExpect(jsonPath("$.stock").value(8));
+        mvc.perform(patch("/api/admin/products/" + id).session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"price":259000,"stock":8,"active":false}
+                                """))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/products"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(13));
+        mvc.perform(delete("/api/admin/session").session(session))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/admin/catalog"))
+                .andExpect(status().isUnauthorized());
+    }
 
     @Test
     void browseProductsAndManageCart() throws Exception {
